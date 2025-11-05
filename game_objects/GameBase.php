@@ -1,0 +1,48 @@
+<?php
+
+abstract class  GameBase
+{
+
+    protected static ?array $routes = null;
+    
+
+    protected function __construct()
+    {
+    }
+
+    public function init() : void
+    {
+
+    }
+
+    public static function getRouteLink(string $route): string
+    {
+        return "/index.php?route=" . $route;
+    }
+
+    public function render() : void
+    {
+
+    }
+
+    public static function getRouteAtIndex(int $index): string
+    {
+        if(self::$routes === null){
+            if (isset($_GET['route'])) {
+                $parts = explode('?', $_GET['route'], 2);
+                self::$routes = explode('/', trim($parts[0], "/"));
+            } else {
+                self::$routes = [];
+            }
+        }
+        return $index < count(self::$routes) ? self::$routes[$index] : '';
+    }
+
+
+    protected static function isPost(): bool
+    {
+        return $_SERVER["REQUEST_METHOD"] == "POST";
+    }
+
+    public abstract static function getInstance() : self;
+}
