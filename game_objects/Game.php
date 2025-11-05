@@ -69,6 +69,18 @@ class Game extends GameBase
         $this->State = GameState::NOT_SET;
     }
 
+    protected function getAvailableGames(): array
+    {
+        $games = Db::select(
+                "SELECT DISTINCT b.id, b.uzivatel1, b.uzivatel2, b.velikost_hry,
+                    date_format(b.cas_start, '%d. %m. %Y %H:%i') start, u.jmeno as opponent, u.id as opponent_id
+                    FROM lode.bitvy b
+                    INNER JOIN lode.uzivatele u ON u.id = b.uzivatel1  
+                    WHERE :user_id NOT IN (b.uzivatel1, b.uzivatel2) AND uzivatel2 = 0
+                        AND b.vitez = 0", ['user_id' => $_SESSION['id']]);
+        return $games;
+    }
+
     public function getCurrentState(): GameState
     {
         if($this->State == GameState::NOT_SET) {
@@ -335,13 +347,32 @@ class Game extends GameBase
 
 
     public function renderForm() : void{
+        $currentGame = $this->getCurrentGame();
         $state = $this->getCurrentState();
+        $availGames = $this->getAvailableGames();
         ?>        
         <form enctype="application/x-www-form-urlencoded" method="post" action="<?= GameBase::getRouteLink("game/action") ?>">
         <?php
         switch($state){                      
             case GameState::NONE: ?>
                 <button name="action" value="create-game">založit hru</button>
+                <fieldset >
+                    <legend>dostupné hry</legend>
+                    <ul>
+                        <?php
+                        if(count($availGames) == 0){ ?>
+                            <li>žádné hry pro připojení</li>
+                        <?php } else {
+                            foreach ($availGames as $game) { ?>
+                                <li> [<?= $game['id'] ?>] <?= $game['opponent'] ?>
+                                <button type="submit" name="action" value="join-game@<?= $game['id'] ?>">
+                                    hrát
+                                </button>
+                                </li><?php
+                            }
+                        } ?>
+                    </ul>
+                </fieldset>
                 <?php
                 break;
             case GameState::CREATED: ?>
