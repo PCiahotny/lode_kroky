@@ -4,7 +4,26 @@ abstract class  GameBase
 {
 
     protected static ?array $routes = null;
-    
+    /**
+     * @var array<Message> $messages
+     */
+    protected static array $messages = array();
+
+    protected function addMessage(string $message, MessageLevel $level) : void{
+        //$this->messages[] = new Message($message, $level);
+        self::$messages[] = new Message($message, $level);
+    }
+
+    public static function renderMessages() : void
+    {
+        foreach (self::$messages as $message) {
+            ?>
+            <div class="message <?= $message->getLevel()->toString() ?>">
+                <?= $message->getMessage() ?>
+            </div>
+            <?php
+        }
+    }
 
     protected function __construct()
     {
