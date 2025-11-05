@@ -38,6 +38,11 @@ abstract class  GameBase
         return $index < count(self::$routes) ? self::$routes[$index] : '';
     }
 
+    public static function reload() : void{
+        header("Location: {$_SERVER['REQUEST_SCHEME']}://{$_SERVER['HTTP_HOST']}");
+        die();
+    }
+
 
     protected static function isPost(): bool
     {
